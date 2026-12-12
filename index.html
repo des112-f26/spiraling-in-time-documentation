@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spiral of Time — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#50514F; --periwinkle:#B4ADEA; --porcelain:#FDFFF7; --spring:#59FFA0; --banana:#FFED65;
+    --t-hero:   clamp(2.9rem, 13vw, 11rem);
+    --t-frame:  clamp(2.1rem, 7.5vw, 5.5rem);
+    --t-h3:     clamp(1.35rem, 3vw, 2.5rem);
+    --t-lead:   clamp(1.1rem, 1vw + 0.9rem, 1.5rem);
+    --t-body:   clamp(1rem, 0.5vw + 0.9rem, 1.18rem);
+    --t-cap:    clamp(0.88rem, 0.4vw + 0.78rem, 1.02rem);
+    --t-tag:    clamp(0.68rem, 0.3vw + 0.62rem, 0.82rem);
+    --edge: clamp(1.25rem, 5vw, 6rem);
+    --maxw: 1500px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:"Nunito",system-ui,sans-serif;background:var(--porcelain);color:var(--charcoal);
+    font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:0.7rem var(--edge);background:rgba(253,255,247,0.85);backdrop-filter:blur(10px);border-bottom:2px solid var(--charcoal);}
+  .brand{font-family:"Anton";font-size:clamp(1.05rem,1.6vw,1.4rem);letter-spacing:-0.01em;display:flex;align-items:baseline;}
+  .brand .of{margin:0 0.45em;font-size:1em;}
+  .navlinks{display:flex;gap:clamp(0.6rem,1.6vw,1.6rem);flex-wrap:wrap;}
+  .navlink{font-weight:800;text-decoration:none;color:var(--charcoal);font-size:var(--t-tag);border-bottom:2px solid transparent;padding-bottom:2px;}
+  .navlink:hover{border-color:var(--spring);}
+
+  /* FRAME SCAFFOLD */
+  .frame{position:relative;padding:clamp(3rem,8vw,7rem) var(--edge);border-bottom:3px solid var(--charcoal);overflow:hidden;}
+  .frame-inner{max-width:var(--maxw);margin:0 auto;}
+  .ftag{display:block;width:fit-content;font-family:"Archivo Black";font-size:var(--t-tag);letter-spacing:0.14em;text-transform:uppercase;
+    padding:0.35em 0.7em;border:2px solid var(--charcoal);margin-bottom:clamp(1.3rem,3vw,2.4rem);}
+
+  /* header: black text, accent rectangle diagonally behind, thin outline */
+  .fhead{display:inline-block;position:relative;font-family:"Anton";font-size:var(--t-frame);line-height:0.9;
+    letter-spacing:-0.03em;color:var(--charcoal);margin-bottom:0.45em;}
+  .fhead::before{content:"";position:absolute;inset:-0.05em -0.28em;background:var(--banana);
+    border:2px solid var(--charcoal);transform:rotate(-3.5deg);z-index:0;}
+  .fhead .txt{position:relative;z-index:1;}
+
+  .lead{font-size:var(--t-lead);font-weight:500;font-style:italic;max-width:48ch;opacity:0.85;margin-bottom:clamp(1.3rem,3.5vw,2.5rem);}
+  .caption{font-size:var(--t-cap);opacity:0.72;max-width:58ch;margin-bottom:1.25rem;}
+  .subhead{font-family:"Archivo Black";font-size:var(--t-h3);letter-spacing:-0.01em;margin:clamp(1.8rem,4.5vw,3rem) 0 0.5rem;
+    display:flex;align-items:baseline;gap:0.5rem;flex-wrap:wrap;}
+  .subhead .num{font-weight:800;font-size:0.45em;opacity:0.5;}
+
+  /* buttons */
+  .btnrow{display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.4rem;}
+  .btn{font-family:"Archivo Black";font-size:var(--t-cap);text-decoration:none;color:var(--charcoal);
+    border:3px solid var(--charcoal);padding:0.7em 1.2em;box-shadow:5px 5px 0 var(--charcoal);transition:transform .12s;}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--charcoal);}
+  .btn.fill{background:var(--spring);}
+  .btn.purple{background:var(--periwinkle);}
+  .btn.ghost{background:var(--porcelain);}
+
+  /* placeholders */
+  .pf{border:3px solid var(--charcoal);background:var(--porcelain);display:flex;align-items:center;justify-content:center;
+    font-family:"Archivo Black";font-size:var(--t-tag);letter-spacing:0.08em;text-transform:uppercase;color:var(--charcoal);text-align:center;}
+  .pf.grid-bg{background-image:linear-gradient(rgba(80,81,79,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(80,81,79,0.08) 1px,transparent 1px);background-size:22px 22px;}
+  .pf.a{background:var(--banana);} .pf.b{background:var(--spring);} .pf.c{background:var(--periwinkle);}
+
+  /* HERO */
+  #hero{background:var(--porcelain);min-height:100vh;display:flex;align-items:flex-start;}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 40%;grid-template-areas:"top icon" "bottom icon";gap:clamp(1.5rem,4vw,4rem);align-items:start;width:100%;}
+  .htext-top{grid-area:top;}
+  .htext-bottom{grid-area:bottom;}
+  .name-kicker{font-family:"Archivo Black";font-size:var(--t-cap);letter-spacing:0.05em;opacity:0.7;margin-bottom:0.5rem;}
+  .hero-type{line-height:0.72;letter-spacing:-0.04em;text-transform:lowercase;}
+  .hero-type .line{font-family:"Anton";font-size:var(--t-hero);display:block;}
+  .hero-type .of{font-family:"Archivo Black";font-size:clamp(1.2rem,5vw,3.8rem);margin:0;display:block;}
+  .hero-type .time{color:var(--spring);-webkit-text-stroke:clamp(2px,0.4vw,4px) var(--charcoal);paint-order:stroke fill;margin-top:-0.02em;}
+  .hero-desc{font-size:var(--t-lead);font-weight:600;opacity:0.7;max-width:34ch;margin-top:1rem;}
+  .pitch{font-size:var(--t-lead);font-weight:600;font-style:italic;max-width:40ch;margin-top:1rem;}
+  .meta{display:flex;gap:1.6rem;flex-wrap:wrap;margin-top:clamp(2.5rem,6vh,4rem);font-size:var(--t-lead);opacity:0.8;}
+  .meta div{flex:1 1 260px;}
+  .meta b{font-family:"Archivo Black";font-weight:400;display:block;font-size:0.85em;letter-spacing:0.04em;margin-bottom:0.2rem;}
+  .icon-block{grid-area:icon;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;}
+  .appicon{width:min(100%,520px);aspect-ratio:1;border-radius:clamp(24px,4vw,56px);border:3px solid var(--charcoal);
+    overflow:hidden;box-shadow:16px 16px 0 var(--charcoal);cursor:pointer;transition:transform .14s ease, box-shadow .14s ease;}
+  .appicon img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+  .appicon:hover, .appicon:active, .appicon.pressed{transform:translate(16px,16px);box-shadow:0 0 0 var(--charcoal);}
+
+  /* QUESTION */
+  #question{background:var(--periwinkle);}
+  #question .fhead::before{background:var(--banana);}
+  .bigq{font-family:"Archivo Black";font-size:clamp(1.3rem,3.4vw,2.6rem);line-height:1.15;max-width:24ch;margin:0.5rem 0 1.3rem;}
+  .audience-box{background:var(--porcelain);border:3px solid var(--charcoal);padding:clamp(1.1rem,2.5vw,1.8rem);box-shadow:8px 8px 0 var(--charcoal);max-width:62ch;}
+  .audience-box h4{font-family:"Archivo Black";font-size:var(--t-cap);letter-spacing:0.04em;margin-bottom:0.4rem;}
+
+  /* RESEARCH */
+  #research{background:var(--porcelain);}
+  #research .fhead::before{background:var(--spring);}
+  .int-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:clamp(0.9rem,2vw,1.4rem);}
+  .int-card{border:3px solid var(--charcoal);background:var(--porcelain);padding:clamp(1rem,2.2vw,1.5rem);box-shadow:6px 6px 0 var(--charcoal);}
+  .int-card .n{font-family:"Anton";font-size:1.8rem;line-height:0.8;color:var(--periwinkle);-webkit-text-stroke:1px var(--charcoal);}
+  .int-card .itheme{font-family:"Archivo Black";font-size:var(--t-cap);line-height:1.15;margin:0.35rem 0 0.1rem;}
+  .int-card dl{margin-top:0.5rem;font-size:var(--t-cap);}
+  .int-card dt{font-family:"Archivo Black";font-size:0.82em;letter-spacing:0.03em;text-transform:uppercase;opacity:0.6;margin-top:0.6rem;}
+  .int-card dd ol{margin:0.2rem 0 0 1.1rem;padding:0;}
+  .int-card dd ol li{margin-bottom:0.2rem;}
+  .ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:clamp(0.8rem,1.8vw,1.2rem);}
+  .ct{border:3px solid var(--charcoal);padding:1rem;background:var(--banana);}
+  .ct:nth-child(2n){background:var(--spring);} .ct:nth-child(3n){background:var(--periwinkle);}
+  .ct h4{font-family:"Archivo Black";font-size:var(--t-cap);margin-bottom:0.3rem;line-height:1.1;}
+  .ct p{font-size:var(--t-cap);opacity:0.75;}
+  .ct-who{font-size:var(--t-cap);font-weight:500;opacity:0.8;margin-top:0.35rem;}
+  .theme{margin-top:clamp(1.4rem,3vw,2.2rem);}
+  .theme h5{font-family:"Anton";font-size:clamp(1.1rem,2.4vw,1.8rem);letter-spacing:-0.01em;margin-bottom:0.6rem;}
+  .arena{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(0.6rem,1.5vw,1rem);align-items:start;}
+  .arena figure{border:2px solid var(--charcoal);background:var(--porcelain);margin:0;display:flex;flex-direction:column;}
+  .arena img{width:100%;height:auto;display:block;}
+  .arena figcaption{font-size:0.78em;color:var(--charcoal);padding:0.4rem 0.5rem;border-top:2px solid var(--charcoal);}
+  .arena figcaption a{color:#157a45;font-weight:800;text-decoration:underline;}
+
+  /* IDEAS */
+  #ideas{background:var(--banana);}
+  #ideas .fhead::before{background:var(--periwinkle);}
+  .idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(0.9rem,2vw,1.4rem);}
+  .idea{border:3px solid var(--charcoal);background:var(--porcelain);padding:clamp(1.1rem,2.4vw,1.6rem);position:relative;}
+  .idea.chosen{box-shadow:9px 9px 0 var(--charcoal);background:var(--spring);}
+  .idea .badge{position:absolute;top:-14px;right:12px;background:var(--charcoal);color:var(--porcelain);font-family:"Archivo Black";font-size:0.72em;padding:0.3em 0.6em;letter-spacing:0.06em;}
+  .idea h4{font-family:"Anton";font-size:clamp(1.3rem,2.6vw,1.9rem);letter-spacing:-0.01em;margin-bottom:0.4rem;}
+  .idea p{font-size:var(--t-cap);opacity:0.85;}
+
+  /* PROCESS */
+  #process{background:var(--porcelain);}
+  #process .fhead::before{background:var(--banana);}
+  .step{display:grid;grid-template-columns:auto 1fr;gap:clamp(0.9rem,2.5vw,2rem);padding:clamp(1rem,2.5vw,1.8rem) 0;border-top:3px solid var(--charcoal);}
+  .step .k{font-family:"Anton";font-size:clamp(2.2rem,6vw,4rem);line-height:0.8;color:var(--periwinkle);-webkit-text-stroke:1.5px var(--charcoal);}
+  .prompt{background:var(--charcoal);color:var(--porcelain);font-family:"Nunito";font-weight:500;padding:0.8rem 1rem;border-radius:4px;font-size:var(--t-cap);line-height:1.5;margin-bottom:0.7rem;}
+  .prompt .plab{font-family:"Archivo Black";font-weight:400;opacity:0.65;margin-right:0.5em;letter-spacing:0.02em;}
+  .pintro{font-style:italic;opacity:0.65;font-size:var(--t-cap);margin:0.2rem 0 0.8rem;}
+  .changed{font-size:var(--t-cap);margin:0 0 0.9rem;}
+  .changed b{font-family:"Archivo Black";font-weight:400;}
+  .proc-imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(0.6rem,1.5vw,1rem);align-items:start;margin-top:1rem;}
+  .proc-imgs figure{border:2px solid var(--charcoal);background:var(--porcelain);margin:0;}
+  .proc-imgs img{width:100%;height:auto;display:block;cursor:zoom-in;}
+  .toggle-all{font-family:"Archivo Black";font-size:var(--t-cap);background:var(--periwinkle);border:2px solid var(--charcoal);
+    color:var(--charcoal);padding:0.55em 1.1em;cursor:pointer;box-shadow:4px 4px 0 var(--charcoal);margin-bottom:0.5rem;transition:transform .12s;}
+  .toggle-all:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--charcoal);}
+  .promptwrap{margin:0.1rem 0 0.9rem;}
+  .prompt-summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:0.4em;width:fit-content;}
+  .prompt-summary::-webkit-details-marker{display:none;}
+  .prompt-summary .chev{font-size:1em;line-height:1;}
+  .promptwrap:not([open]) > .prompt-summary .chev::after{content:"▶";}
+  .promptwrap[open] > .prompt-summary .chev::after{content:"▼";}
+  .promptwrap.sub{border-left:3px solid var(--periwinkle);padding-left:0.85rem;margin:0.5rem 0 1rem;}
+  .hl-green{background:var(--spring);color:var(--charcoal);padding:0.05em 0.15em;border-radius:2px;}
+  .hl-yellow{background:var(--banana);color:var(--charcoal);padding:0.05em 0.15em;border-radius:2px;}
+  /* lightbox */
+  .lightbox{position:fixed;inset:0;background:rgba(18,18,18,0.92);display:none;align-items:center;justify-content:center;z-index:200;padding:3vw;cursor:zoom-out;}
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:94vw;max-height:94vh;width:auto;height:auto;border:3px solid var(--porcelain);box-shadow:0 20px 70px rgba(0,0,0,0.6);}
+
+  /* THE APP */
+  #app{background:var(--charcoal);color:var(--porcelain);}
+  #app .ftag{border-color:var(--porcelain);color:var(--porcelain);}
+  #app .fhead{color:var(--charcoal);}
+  #app .fhead::before{background:var(--banana);}
+  #app .lead,#app .caption{opacity:0.82;}
+  #app .subhead{color:var(--porcelain);}
+  .app-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(1.3rem,4vw,3rem);align-items:center;}
+  .player{max-width:380px;aspect-ratio:9/19.5;border:4px solid var(--porcelain);border-radius:34px;background:#3a3b39;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;box-shadow:16px 16px 0 rgba(0,0,0,0.35);}
+  .player .play{width:64px;height:64px;border-radius:50%;background:var(--spring);border:3px solid var(--porcelain);display:flex;align-items:center;justify-content:center;}
+  .player .play::before{content:"";border-style:solid;border-width:13px 0 13px 20px;border-color:transparent transparent transparent var(--charcoal);margin-left:5px;}
+  .player .lbl{font-family:"Archivo Black";font-size:var(--t-tag);letter-spacing:0.1em;text-transform:uppercase;opacity:0.7;text-align:center;padding:0 1rem;}
+  .player-wide{border:4px solid var(--porcelain);border-radius:14px;overflow:hidden;background:#000;box-shadow:16px 16px 0 rgba(0,0,0,0.35);}
+  .player-wide video{width:100%;height:auto;display:block;}
+  .qr-block{display:flex;flex-direction:column;align-items:center;gap:0.7rem;}
+  .qr{width:clamp(120px,16vw,170px);aspect-ratio:1;background:var(--porcelain);border:3px solid var(--porcelain);
+    background-image:linear-gradient(45deg,var(--charcoal) 25%,transparent 25%,transparent 75%,var(--charcoal) 75%),linear-gradient(45deg,var(--charcoal) 25%,transparent 25%,transparent 75%,var(--charcoal) 75%);
+    background-size:20px 20px;background-position:0 0,10px 10px;display:flex;align-items:center;justify-content:center;}
+  .qr span{background:var(--porcelain);color:var(--charcoal);font-family:"Archivo Black";font-size:0.7em;padding:0.3em 0.5em;letter-spacing:0.08em;text-transform:uppercase;}
+  .qr-block small{opacity:0.75;font-size:var(--t-tag);}
+  .qrimg{width:clamp(130px,16vw,180px);height:auto;display:block;border:3px solid var(--porcelain);border-radius:6px;}
+  .qr-link{background:var(--periwinkle);border:2px solid var(--charcoal);color:var(--charcoal);font-family:"Archivo Black";font-size:var(--t-cap);
+    padding:0.55em 1.1em;text-decoration:none;box-shadow:4px 4px 0 rgba(0,0,0,0.4);transition:transform .12s;}
+  .qr-link:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(0,0,0,0.4);}
+  .explore-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.3rem,4vw,3rem);margin-top:1.5rem;}
+  .icon-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(0.7rem,1.6vw,1.1rem);}
+  .icon-gallery .pf{aspect-ratio:1;border-radius:20px;}
+  .wordmark-gallery{display:flex;flex-direction:column;gap:clamp(0.7rem,1.6vw,1.1rem);}
+  .wordmark-gallery .pf{aspect-ratio:5/1;}
+
+  /* REFLECTION */
+  #reflect{background:var(--spring);}
+  #reflect .fhead::before{background:var(--periwinkle);}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:clamp(0.9rem,2vw,1.4rem);}
+  .ref-card{border:3px solid var(--charcoal);background:var(--porcelain);padding:clamp(1rem,2.2vw,1.5rem);}
+  .ref-card h4{font-family:"Archivo Black";font-size:var(--t-cap);margin-bottom:0.4rem;}
+  .ref-card p{font-size:var(--t-cap);opacity:0.82;}
+
+  /* FRAMES INDEX */
+  #frames{background:var(--porcelain);}
+  #frames .fhead::before{background:var(--spring);}
+  .fiRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:clamp(0.7rem,1.8vw,1.2rem);margin-top:1.1rem;}
+  .fi{border:3px solid var(--charcoal);background:var(--porcelain);padding:0.8rem;text-decoration:none;color:var(--charcoal);box-shadow:5px 5px 0 var(--charcoal);transition:transform .12s;}
+  .fi:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--charcoal);}
+  .fi .n{font-family:"Anton";font-size:2rem;line-height:0.9;display:block;}
+  .fi .nm{font-weight:800;font-size:var(--t-tag);}
+
+  footer{background:var(--charcoal);color:var(--porcelain);padding:clamp(2rem,5vw,3.5rem) var(--edge);}
+  footer .big{font-family:"Anton";font-size:clamp(1.8rem,8vw,5rem);line-height:0.85;letter-spacing:-0.03em;}
+  footer .links{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.2rem;}
+  footer a{color:var(--banana);font-weight:800;}
+  footer small{opacity:0.6;display:block;margin-top:1.1rem;}
+
+  @media (min-width:760px){.arena{grid-template-columns:repeat(4,1fr);}.proc-imgs{grid-template-columns:repeat(4,1fr);}.proc-imgs.two{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:820px){.app-top{grid-template-columns:1fr;}}
+  @media (max-width:760px){.hero-grid{grid-template-columns:1fr;grid-template-areas:"top" "icon" "bottom";}.icon-block{align-items:flex-start;}.appicon{width:min(100%,360px);}.navlinks{display:none;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Spiral<span class="of">of</span>Time</div>
+  <div class="navlinks">
+    <a class="navlink" href="#question">Question</a>
+    <a class="navlink" href="#research">Research</a>
+    <a class="navlink" href="#ideas">Ideas</a>
+    <a class="navlink" href="#process">Process</a>
+    <a class="navlink" href="#app">The App</a>
+    <a class="navlink" href="#reflect">Reflection</a>
+  </div>
+</nav>
+
+<!-- 00 HERO -->
+<section class="frame" id="hero">
+  <div class="frame-inner">
+    <span class="ftag">Frame 00 — Hero</span>
+    <div class="hero-grid">
+      <div class="htext-top">
+        <div class="name-kicker">Sharon Ku — DES 112</div>
+        <div class="hero-type">
+          <span class="line">spiral</span>
+          <span class="of">of</span>
+          <span class="line time">time</span>
+        </div>
+        <p class="hero-desc">An app about our emotions around the passage of time</p>
+        <p class="pitch">“Losing time is both a beautiful and<br>an ugly feeling.”</p>
+      </div>
+      <div class="icon-block">
+        <div class="appicon" id="appicon"><img src="icon.jpg" alt="Spiral of Time app icon"></div>
+      </div>
+      <div class="htext-bottom">
+        <div class="meta">
+          <div><b>Role</b>Research and conduct interviews with an open mind about the concept of time, which is a broad concept.</div>
+          <div><b>Tools</b>Figma, Claude, Coolors, Are.na, ChatGPT</div>
+        </div>
+        <div class="btnrow">
+          <a class="btn fill" href="#app">▶ Live demo</a>
+          <a class="btn ghost" href="https://github.com/des112-f26/spiraling-in-time-app" target="_blank" rel="noopener">⌥ GitHub repo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 QUESTION -->
+<section class="frame" id="question">
+  <div class="frame-inner">
+    <span class="ftag">Frame 01 — Question</span>
+    <h2 class="fhead"><span class="txt">QUESTION</span></h2>
+    <p class="bigq">How do people and cultures understand and engage with time — and what is your angle on it?</p>
+    <div class="audience-box">
+      <h4>Who I designed for</h4>
+      <p>I designed for people who believe that time is something that helps you make memories and heal, but struggle with the knowledge that it never comes back.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 RESEARCH -->
+<section class="frame" id="research">
+  <div class="frame-inner">
+    <span class="ftag">Frame 02 — Research</span>
+    <h2 class="fhead"><span class="txt">RESEARCH</span></h2>
+
+    <div class="subhead"><span class="num">02·a</span> 5 user interviews</div>
+    <p class="caption">Who I talked to, the key phrases they used, and what I learned.</p>
+    <div class="int-grid">
+      <div class="int-card"><div class="n">01</div>
+        <h4 class="itheme">Time as structure and opportunity</h4>
+        <dl>
+        <dt>Who</dt><dd>Internet user "ilovemoze", 20. Lives in Southern California, identifies as coming from a Latin American family, working adult who went to college after graduating high school.</dd>
+        <dt>Key phrases</dt><dd>Predictability, social order, memories, finite lifespan, precious resource, hustle culture, wasted youth.</dd>
+        <dt>Insights</dt><dd><ol>
+          <li>Time creates structure and reduces uncertainty.</li>
+          <li>Time is valuable because it cannot be reversed.</li>
+          <li>Memories and experiences give life meaning.</li>
+          <li>Schedules create opportunities for both responsibilities and spontaneity.</li>
+          <li>Productivity pressure creates anxiety about wasting youth.</li>
+        </ol></dd></dl></div>
+
+      <div class="int-card"><div class="n">02</div>
+        <h4 class="itheme">Time as something unpredictable</h4>
+        <dl>
+        <dt>Who</dt><dd>Internet user "Mouthofprotagoras", 24. Lives in Turkey, working adult who graduated college and likes talking and posting about fictional male characters.</dd>
+        <dt>Key phrases</dt><dd>Wormholes, relativity, nonlinear time, variable speed, uncertainty, aging, mortality.</dd>
+        <dt>Insights</dt><dd><ol>
+          <li>Time is visualized as a wormhole.</li>
+          <li>Time does not necessarily move at a uniform speed.</li>
+          <li>Gravity influences how time passes.</li>
+          <li>Time is difficult to represent as a simple linear flow.</li>
+          <li>Aging and losing loved ones make time frightening.</li>
+        </ol></dd></dl></div>
+
+      <div class="int-card"><div class="n">03</div>
+        <h4 class="itheme">Time as pressure and separation</h4>
+        <dl>
+        <dt>Who</dt><dd>Friend "Ethan", 23. Struggles with his mother's dependence on him and his father's financial treatment toward his family, recently had a breakup with his long-distance girlfriend. He often stresses that he doesn't want to be seen as a bad person and that he is often aware of how people misunderstand his intentions.</dd>
+        <dt>Key phrases</dt><dd>Family, mortality, emotional distance, independence, expectations, regret, stability.</dd>
+        <dt>Insights</dt><dd><ol>
+          <li>Limited time creates urgency to be with family.</li>
+          <li>Social and family expectations encourage constant achievement.</li>
+          <li>Past regrets motivate greater effort toward success.</li>
+          <li>Independence creates freedom but introduces new pressures.</li>
+          <li>The pursuit of stability can become an endless chase.</li>
+        </ol></dd></dl></div>
+
+      <div class="int-card"><div class="n">04</div>
+        <h4 class="itheme">Time as an opposing force</h4>
+        <dl>
+        <dt>Who</dt><dd>Friend "Scout", 21. Enjoys cosplaying and performing jpop dances, double majored in psychology and sociology. Comes from a Chinese family and speaks Mandarin.</dd>
+        <dt>Key phrases</dt><dd>Flowing river, rapids, anxiety, resistance, distraction, dopamine, self-compassion.</dd>
+        <dt>Insights</dt><dd><ol>
+          <li>Time keeps moving regardless of personal readiness.</li>
+          <li>Rapid changes and uncertainty create anxiety.</li>
+          <li>Dopamine-driven distractions make time feel faster.</li>
+          <li>Present-moment awareness makes experiences feel fuller.</li>
+          <li>Relationships and self-compassion provide relief from time pressure.</li>
+        </ol></dd></dl></div>
+
+      <div class="int-card"><div class="n">05</div>
+        <h4 class="itheme">Time as growth and healing</h4>
+        <dl>
+        <dt>Who</dt><dd>Friend "Josue", 21. I don't know him as well as the others because he was a friend of my friends in high school, but we've stayed in touch and sent funny reels to each other.</dd>
+        <dt>Key phrases</dt><dd>Future-to-past, deadlines, emotional healing, patience, parental expectations, autonomy, balance.</dd>
+        <dt>Insights</dt><dd><ol>
+          <li>Time transforms future possibilities into past experiences.</li>
+          <li>Deadlines make time feel like a goal to reach.</li>
+          <li>Time allows emotions to settle and decisions to improve.</li>
+          <li>Parental expectations shape attitudes toward productivity.</li>
+          <li>Growing independence allows a healthier balance between responsibilities and enjoyment.</li>
+        </ol></dd></dl></div>
+    </div>
+
+    <div class="subhead"><span class="num">02·b</span> 5 examples of cultural time</div>
+    <p class="caption">Ways different cultures mark, measure, or imagine time.</p>
+    <div class="ct-grid">
+      <div class="ct"><h4>Hustle culture</h4><p class="ct-who">ilovemoze</p></div>
+      <div class="ct"><h4>The belief that youth have plenty of time</h4><p class="ct-who">Josue</p></div>
+      <div class="ct"><h4>Fear of parents' death</h4><p class="ct-who">Mouthofprotagoras</p></div>
+      <div class="ct"><h4>French heritage celebrates birthdays with butter cake (Gâteau Breton)</h4><p class="ct-who">Ethan</p></div>
+      <div class="ct"><h4>Pressure to use time wisely from Asian parents</h4><p class="ct-who">Scout</p></div>
+    </div>
+
+    <div class="subhead"><span class="num">02·c</span> Are.na gallery</div>
+    <p class="caption">Strongest handpicked images, grouped by theme, each with a caption.</p>
+    <p class="caption">Open the images to expand them and view them in greater detail.</p>
+
+    <div class="theme">
+      <h5>Time as a Spiral</h5>
+      <div class="arena">
+        <figure><img src="arena/spiral-seasons.webp" alt="Seasons cycling in a circle"><figcaption><a href="https://medium.com/@chrzz/how-do-you-visualize-time-48d6589477d1" target="_blank" rel="noopener">How do you visualize time? It might not be as easy as you think! | by ChrZZ | Medium</a></figcaption></figure>
+        <figure><img src="arena/spiral-coil.webp" alt="Days of the week drawn as a coil along a time arrow"><figcaption><a href="https://medium.com/@chrzz/how-do-you-visualize-time-48d6589477d1" target="_blank" rel="noopener">How do you visualize time? It might not be as easy as you think! | by ChrZZ | Medium</a></figcaption></figure>
+        <figure><img src="arena/spiral-wormhole.png" alt="Wormhole visualization spiraling into depth"><figcaption><a href="https://www.instagram.com/reel/DdthoZUzaeO/" target="_blank" rel="noopener">This visualization explores the ADM 3+1 formulation, a way of describing spacetime by separating it into spatial slices that evolve with time. @thereasonroomphysics</a></figcaption></figure>
+        <figure><img src="arena/spiral-geologic.png" alt="Geologic time drawn as a descending spiral"><figcaption><a href="https://www.nps.gov/flfo/learn/kidsyouth/geologic-timeline-activity.htm" target="_blank" rel="noopener">Earth is over 4.5 billion years old and life has existed on its surface for only a fraction of that time, but it has still grown an unfathomable diversity.</a></figcaption></figure>
+      </div>
+    </div>
+    <div class="theme">
+      <h5>Progress of Time</h5>
+      <div class="arena">
+        <figure><img src="arena/progress-billion.webp" alt="How long is a billion seconds, shown as a grid"><figcaption>I found this image while searching strictly through Instagram, "how to visualize time." I can't find the original post because the profile spams their feed and reverse image search doesn't land me directly on their page. <a href="https://www.google.com/search?sca_esv=27d8488c8a403492&sxsrf=AKL5yDjlLSkzkjwDTqP7dindGhmlxmZgsg:1793667581140&udm=2&fbs=ACAhTvwdifjn2dKXmjtOfBxVFl_k7xB_bJXhWBZp-REbIUHBWKGndqFlgzepAGz9MF-iY4KssxNpqBAi66kq699a4bFhzyFB6cxtOdtqtylDevrYqf77VIZ76yiN3CKq338UMImOtohCz4PGJwdv-FyYjiamOXrFosmiGvHNOB_6jUSAfraTFaExwVqHCgv8AdRkmb1Qv4G0v5pwv1Mb_c9YfeV41I4AXw&q=site:instagram.com+how+to+visualize+time&sa=X&ved=2ahUKEwi7-ZK4zOqXAxWCFjQIHW9VJG0QtKgLegQIGRAB&biw=1381&bih=749&dpr=2" target="_blank" rel="noopener">Link to the google search.</a></figcaption></figure>
+        <figure><img src="arena/progress-calendars.webp" alt="Hand-drawn monthly calendars dissolving over time"><figcaption><a href="https://x.com/chazhutton/status/1253693151409246210" target="_blank" rel="noopener">"Thought I'd draw a more accurate calendar for 2020 so far…." by @chazhutton</a></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <a class="btn fill" href="https://des112-f26.github.io/spiraling-in-time-app/" target="_blank" rel="noopener">◳ View full Are.na board</a>
+    </div>
+  </div>
+</section>
+
+<!-- 03 IDEAS -->
+<section class="frame" id="ideas">
+  <div class="frame-inner">
+    <span class="ftag">Frame 03 — Ideas</span>
+    <h2 class="fhead"><span class="txt">IDEAS</span></h2>
+    <p class="caption">Five sketches. These are five concepts that I brainstormed so that I could come up with an app.</p>
+    <div class="idea-grid">
+      <div class="idea"><h4>01 — Eternal loop</h4><p>I want to create a satisfying yet frustrating experimental game that follows an eternal loop. You can compress and expand the loop as much as you want. You can manipulate the units, but every new loop is the next unit of time in sequence. Eventually, you will realize that you can pull everything out of shape so that things no longer fall into the same structure — creating weird units of time that do not exist within the time segments of real life.</p></div>
+      <div class="idea"><h4>02 — An inevitable ending</h4><p>This is a goal-oriented game that sets your needs and pulls you toward the ending. As you grow closer to the end, you become more aware that the game is going to end; the goals you follow are also moving toward it. It reminds me of a level where I had to climb a volcano before the lava caught my character — time-gated, and demanding strategy to reach each goal. The experience constantly warns of deadlines and time left, so the user feels horror and urgency.</p></div>
+      <div class="idea"><h4>03 — The flavor of time</h4><p>Inspired by an interviewee who said time gives life flavor and is precious because it lets people do things until they no longer exist. It is a simulation where the user moves through seasons. For predictable reasons they are shown a work-day schedule with little time to read it, and the game simulates that routine with strange, joyful, awkward, and shocking events in their own or a coworker's life. None of the events are predicted, but the structure is — and the idiosyncratic ones appear as animated PNGs of objects.</p></div>
+      <div class="idea"><h4>04 — Experience of time passing</h4><p>I thought of this when I realized people experience time faster or slower depending on whether they enjoy an activity or merely endure it. It would be ideal as multiplayer, which makes it a challenge to imagine for one person. It should be an endurance test where you perform a difficult task, and the longer you perform it, the more you hope it will be over. It is inspired by how holding a plank makes you realize how long a minute really is.</p></div>
+      <div class="idea"><h4>05 — Hustle culture</h4><p>This interface simulates being a workaholic. The gameplay must be as addicting and stimulating as possible, and the breaks only let your eyes rest and your body stretch. It is designed to tire your fingers out; the strategy is simple and gives the user tunnel vision. Eventually you forget you are losing energy and worker value, and gradually you find yourself getting closer and closer to retirement.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 PROCESS -->
+<section class="frame" id="process">
+  <div class="frame-inner">
+    <span class="ftag">Frame 04 — Process</span>
+    <h2 class="fhead"><span class="txt">PROCESS</span></h2>
+    <p class="lead">Designing by writing prompts to Claude Design. The key prompts, the versions they produced, and what changed each time.</p>
+    <p class="caption">Open the images to expand them and view them in greater detail.</p>
+    <button id="toggleAll" class="toggle-all" type="button">Expand all prompts</button>
+
+    <div class="step">
+      <div class="k">01</div>
+      <div>
+        <p class="changed"><b>What changed:</b> N/A — the first attempt.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+        <p class="pintro">[I brainstormed ideas in class. I did some research. I inserted the Figma reference board I created during class and said:]</p>
+        <div class="prompt"><b>How does it work?</b> → You are exploring an interesting area in the wilderness. You lose the light, no matter when you are taking an action or not. You can't do what you were trying to do while that "outage" happens. When the discontinuation goes away, you are able to take actions again. You lose some of the preferable objects you wanted to save in your inventory. You don't know when you're going to lose those items.<br><br><b>What does it look like?</b> → It looks like a visualization of an environment but with hovering holograms that appear whenever you want to take actions. The surroundings will be affected by the interruptions.<br><br><b>How should it feel?</b> → It must feel frustrating, sometimes satisfying, sometimes worth the effort. It feels like it challenges you cognitively. The process of learning this feels like a seamless flow of time, and yet there is still that tension that comes from interruption.</div>
+        <div class="prompt"><span class="plab">Pass 1</span>Generate again. I will not give you feedback on what to change. Make sure what you create is interactive. Benefits and risks must be very real. The interaction is very real rather than a draft.</div>
+        <div class="prompt"><span class="plab">Pass 2</span>Make it look much more like a game. Simplify, simplify, simplify! Remove all the unnecessary fluff and the unnecessary words! There is too much to read when I play this game! Spread out the interactive spots so that they are not all toward the bottom half of the screen. The instruction page should be the only page that is the wordiest aspect. Lay out all the screens of action.</div>
+        <div class="prompt"><span class="plab">Pass 3</span>Let's go back to the reference picture. Let's play around with the arrows as the primary theme. Forget about the wilderness concept.</div>
+        </details>
+        <div class="proc-imgs two">
+          <figure><img src="proc/01-run-review.png" alt="Wilderness run review with looping time path"></figure>
+          <figure><img src="proc/01-cedar.png" alt="Wilderness action screen at Cedar Clearing"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">02</div>
+      <div>
+        <p class="changed"><b>What changed:</b> I felt that the wilderness concept was not strong enough. I wanted a 1st person view where you explore while there's sunlight and wait when it's dark. While you had limited time to search for objects, I didn't feel enough motivation because there were several point systems to keep track of.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+        <p class="pintro">[I inserted my conversations with my interview participants word for word. Most of the interviews, aside from Ethan's, were conducted through text messages, so I pasted the conversations and asked Claude to generate prototypes that are based entirely on the ideas and feelings that people experience when they think about time.]</p>
+        <div class="prompt"><span class="plab">Pass 1</span>Viewing time as a cultural artifact, I received the following user insights. I pasted my questions and answers verbatim. Analyze the text. Do not create a design yet. Use a logical flow that stacks up from your basic takeaways to the final takeaways.</div>
+        <div class="prompt"><span class="plab">Pass 2</span>Create a design for each person. I just want your initial impression. Explain very simply, and then we'll break it down later.</div>
+        <div class="prompt"><span class="plab">Pass 3</span>Doesn't look like these are interactive. Push these initial ideas more. Only looks like graphics right now. I want things that are experiential. Don't change your initial drafts! I want to see the drafts side by side.</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/02-constant.png" alt="Person 1 — The constant"></figure>
+          <figure><img src="proc/02-wormhole.png" alt="Person 2 — The wormhole"></figure>
+          <figure><img src="proc/02-coil.png" alt="Time as a coil, one loop equals one day"></figure>
+          <figure><img src="proc/02-line.png" alt="Person 3 — The line"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">03</div>
+      <div>
+        <p class="changed"><b>What changed:</b> I had a playable prototype with a clearer goal, but not a clear identity. I've preserved the race against time, but doubled down on simulating dopamine. As a result, there is less exploration of spirals and timelines.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+        <div class="prompt"><span class="plab">Pass 1</span>Hustle culture - This interface should simulate an experience where you are essentially a workaholic. The gameplay must be as addicting and as stimulating as possible. The breaks are only for your eyes to catch a break and for you to stretch. The interface is designed in such a way that it makes you tire your fingers out. The strategy is simple, and it should give the user tunnel vision. Eventually, you forget that you are losing energy and worker value and gradually you find yourself getting closer and closer to retirement. This is most applicable to college students and working adults who feel like they need to constantly get as much work as they can get done and are worried about money and meaning of life. Create an interactive experience, then below it show all the frames that appear in the experience. Do not aim for maximalism.</div>
+        <div class="prompt"><span class="plab">Pass 2</span>Improve the contrast and make it more visual add some objects instead of everything being orthogonal add some animations going on in the background do not edit the first draft</div>
+        <div class="prompt"><span class="plab">Pass 3</span>Create separated frames for this prototype. I can't see where all your separate frames are on the canvas. I want to see the canvas. Add the text explanations under those frames but I need to see the frames clearly separated. Everything is black and I can't see a thing. I need a blue neon accent color and a deep indigo accent color as the secondary color. I want four letters to be typed which are near each other and often pressed.</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/03-iter1.png" alt="Iteration 1 — monochrome frames"></figure>
+          <figure><img src="proc/03-iter2.png" alt="Iteration 2 — candle, gear, and sun objects"></figure>
+          <figure><img src="proc/03-iter3.png" alt="Iteration 3 — indigo ground with neon accent"></figure>
+          <figure><img src="proc/03-iter4.png" alt="Iteration 4 — points, momentum, and mood"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">04</div>
+      <div>
+        <p class="changed"><b>What changed:</b> I received feedback from Professor Omar that the <b><i>spiral</i></b> and the <b><i>hustle culture</i></b> ideas are very similar and that, if I were to add a third facet, the app would benefit from being combined into a single experience.</p>
+        <p class="pintro">[I told Claude I wanted to generate a 3rd prototype idea. Claude gave me several simple interactive experiences. This was the explanation I pasted every pass:]</p>
+
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prototype ideas · 1 · 2 · 3</b> <span class="chev"></span></summary>
+          <div class="prompt">1) The first prototype idea is the hustle culture artifact, which asks the user to keep typing as time passes and as the age and the dopamine makes them focus on the game instead of how much they're losing.<br><br>2) The second prototype is about trying to follow your parents, but your parents are always going toward death. The interface follows a downward spiral. You are one dot, and your parents are represented by dots further down in the spiral.<br><br>3) The third prototype idea is the pushback against time. "I have an antagonistic relationship with time." There is resistance when you are pushing back against time, and the more you push back, the faster you have to attempt an interaction, whether it is tapping or holding or swiping.</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/04-heal.png" alt="Concept 01 — Heal"></figure>
+          <figure><img src="proc/04-getover.png" alt="Concept 02 — Get it over with"></figure>
+          <figure><img src="proc/04-pushback.png" alt="Concept 03 — Push back"></figure>
+          <figure><img src="proc/04-lookahead.png" alt="Concept 04 — Look ahead"></figure>
+          <figure><img src="proc/04-offplan.png" alt="Concept 05 — Off the plan"></figure>
+          <figure><img src="proc/04-together.png" alt="Concept 06 — Together"></figure>
+        </div>
+
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Pass 1</b> <span class="chev"></span></summary>
+          <div class="prompt">I like the pushback idea (concept #3 [<b>clock</b>]). I want to combine three ideas: the pushback, the hustle culture, and a downward spiral concept. <span class="hl-green">The combined prototype must use all three ideas in the same design. It must not complicate. It must have a logical sequential flow rather than creating subsets of games within a single game. Do not nest one game within another.  All three visuals should interplay into one another without visibly looking like three parts of a whole. Instead, they should be well integrated into one another. The ideas should stand out on their own. Keep the text minimalist but preserve tooltips as needed. Use the beige color scheme.</span></div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/04-hold-1.png" alt="Hold on — intro"></figure>
+          <figure><img src="proc/04-hold-2.png" alt="Hold on — 01 Hold on"></figure>
+          <figure><img src="proc/04-hold-3.png" alt="Hold on — 03 Tunnel"></figure>
+          <figure><img src="proc/04-hold-4.png" alt="Hold on — 04 Slipping"></figure>
+          <figure><img src="proc/04-hold-5.png" alt="Hold on — 06 The bottom"></figure>
+          <figure><img src="proc/04-hold-6.png" alt="Hold on — 07 The count"></figure>
+        </div>
+
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Pass 2</b> <span class="chev"></span></summary>
+          <div class="prompt">Make another combination. <span class="hl-yellow">Change the composition. Maintain the three concepts in the same frame, no scene cuts. Name the next design separately from the others. Ensure the emotions I asked for are still there, but the composition must be drastically different so that  the movement and interactions are significantly different.</span></div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/04-second-1.png" alt="Second hand — intro"></figure>
+          <figure><img src="proc/04-second-2.png" alt="Second hand — 01 Second hand"></figure>
+          <figure><img src="proc/04-second-3.png" alt="Second hand — 03 Tunnel"></figure>
+          <figure><img src="proc/04-second-4.png" alt="Second hand — 04 Slipping"></figure>
+          <figure><img src="proc/04-second-5.png" alt="Second hand — 06 The center"></figure>
+          <figure><img src="proc/04-second-6.png" alt="Second hand — 07 The count"></figure>
+        </div>
+
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Pass 3</b> <span class="chev"></span></summary>
+          <div class="prompt">Generate a third combination. <span class="hl-green">The combined prototype must use all three ideas in the same design. It must not complicate. It must have a logical sequential flow rather than creating subsets of games within a single game. Do not nest one game within another.  All three visuals should interplay into one another without visibly looking like three parts of a whole. Instead, they should be well integrated into one another. The ideas should stand out on their own. Keep the text minimalist but preserve tooltips as needed. Use the beige color scheme.</span> <span class="hl-yellow">Change the composition. Maintain the three concepts in the same frame, no scene cuts. Name the next design separately from the others. Ensure the emotions I asked for are still there, but the composition must be drastically different so that  the movement and interactions are significantly different.</span></div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/04-runon-1.png" alt="Run-on — intro"></figure>
+          <figure><img src="proc/04-runon-2.png" alt="Run-on — 01 Run-on"></figure>
+          <figure><img src="proc/04-runon-3.png" alt="Run-on — 02 Typing"></figure>
+          <figure><img src="proc/04-runon-4.png" alt="Run-on — 04 Slipping"></figure>
+          <figure><img src="proc/04-runon-5.png" alt="Run-on — 06 The center"></figure>
+          <figure><img src="proc/04-runon-6.png" alt="Run-on — 07 The count"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">05</div>
+      <div>
+        <p class="changed"><b>What changed:</b> I combined all three together once I understood the appearance of all three sides. This way, I could show multiple facets of the same presentation of time. This would also allow for three different kinds of interactions with the same guiding principle: time is always running out.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+          <div class="prompt">I have a clear idea of what I want. Let's reference the three ideas, second hand, hold on, run-on, and iterate on that. Combine the three designs into a single interactive space. This interactive space must be able to switch between the three modes. The three modes must be accessed by turning the spiral onto its side, setting it upright, and setting it upside down, allowing the user to access three different angles of the same shape. Preserve the same three concepts you designed separately. Call back the references to those three designs and combine the three.</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/05-1.png" alt="Combined spiral — mode toggles"></figure>
+          <figure><img src="proc/05-2.png" alt="01 Upright · Hold on"></figure>
+          <figure><img src="proc/05-3.png" alt="02 Turning"></figure>
+          <figure><img src="proc/05-4.png" alt="03 On its side · Second hand"></figure>
+          <figure><img src="proc/05-5.png" alt="04 Upside down · Run-on"></figure>
+          <figure><img src="proc/05-6.png" alt="07 The center"></figure>
+          <figure><img src="proc/05-7.png" alt="08 The count"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">06</div>
+      <div>
+        <p class="changed"><b>What changed:</b> It could not be rotated. The beige scheme was not my final visual aesthetic. I wanted a more distinctive personality with a unique color palette that would pop out and look fun.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+          <div class="prompt">This is close to what I want, but the upside down mode puts the text upside down. Put the text right side up. I noticed that when the letters enter the smallest area of the spiral, they become covered by the dot which is the location of where you are. Instead, use a different color that fills the spiral like a progress bar and completely remove the dot as the user's location. Across all three modes, it is hard to see what letters you need to type when you start to reach the ending. So implement this so that the problem doesn't happen at all. Instead of customizing the visual design toward the ending, apply the changes across the entire game, beginning to end, with a different color to indicate progress. Keep the parents' location. You have buttons to change between modes, keep the visual indicators of what the mode means (triangle, circles within circles, triangle). I want to be able to shift the spiral by swiping across the screen and watching the spiral react and shift to the corresponding mode. Therefore, there are two ways to change the mode: buttons and by moving the spiral yourself.</div>
+          <div class="prompt"><b>BODY TEXT:</b> lowercase, rounded sans serif fonts.<br><b>COLOR SCHEME:</b> [Coolors image palette provided]<br><b>APPEARANCE/TEXTURE:</b> When swiping or pressing modes, randomly change the spiral to a thin ribbon shape, a pipe cleaner shape, electricity that crackles, stairs. The shapes are simplified but clear. The letters that must be pressed do not get erased.</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/06-1.png" alt="Hold on — final palette, mode toggles"></figure>
+          <figure><img src="proc/06-2.png" alt="Hold on — final palette, playing"></figure>
+          <figure><img src="proc/06-3.png" alt="Second hand — final palette"></figure>
+          <figure><img src="proc/06-4.png" alt="Second hand — final palette, playing"></figure>
+          <figure><img src="proc/06-5.png" alt="Run-on — final palette"></figure>
+          <figure><img src="proc/06-6.png" alt="Run-on — final palette, playing"></figure>
+          <figure><img src="proc/06-7.png" alt="They reached the center — final palette"></figure>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="k">07</div>
+      <div>
+        <p class="changed"><b>What changed:</b> I made final refinements.</p>
+        <details class="promptwrap">
+          <summary class="changed prompt-summary"><b>Prompt:</b> <span class="chev"></span></summary>
+          <div class="prompt">[I removed extra text, removed the colors from the icons for rotating the spiral, edited the ending screen where scores did not present themselves like a scoreboard, and clarified that theme colors needed to appear again.]</div>
+        </details>
+        <div class="proc-imgs">
+          <figure><img src="proc/07-final.png" alt="Spiraling in Time — final design"></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 THE APP -->
+<section class="frame" id="app">
+  <div class="frame-inner">
+    <span class="ftag">Frame 05 — The App</span>
+    <h2 class="fhead"><span class="txt">THE APP</span></h2>
+    <p class="lead">A 30–90 second screen recording of one complete flow.</p>
+
+    <div class="app-top">
+      <div>
+        <div class="player-wide">
+          <video controls preload="metadata" playsinline>
+            <source src="media/demo.mp4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+        </div>
+        <div class="btnrow"><a class="btn purple" href="https://des112-f26.github.io/spiraling-in-time-app/" target="_blank" rel="noopener">▶ Open live app</a></div>
+      </div>
+      <div class="qr-block">
+        <img class="qrimg" src="media/qr.png" alt="QR code linking to the live app">
+        <small>Scan to open the demo on a phone</small>
+        <a class="qr-link" href="https://des112-f26.github.io/spiraling-in-time-app/" target="_blank" rel="noopener">▶ Or click here</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 REFLECTION -->
+<section class="frame" id="reflect">
+  <div class="frame-inner">
+    <span class="ftag">Frame 06 — Reflection &amp; Credits</span>
+    <h2 class="fhead"><span class="txt">REFLECTION</span></h2>
+    <div class="ref-grid">
+      <div class="ref-card"><h4>What worked</h4><p>Understanding people's feelings, and creating analogies from them.</p></div>
+      <div class="ref-card"><h4>What didn't</h4><p>Cultural artifacts and practices were not clear — most people focused on work, grinding, and ambition when discussing time.</p></div>
+      <div class="ref-card"><h4>What's next</h4><p>Encourage people to hold on to the current moment, add sound effects, and simulate the pull of dopamine that distracts the user.</p></div>
+      <div class="ref-card"><h4>How I used AI</h4><p><b>Claude:</b> To visualize the feelings and experiences, to expedite the prototyping process, and to improve and iterate.<br><br><b>ChatGPT:</b> To summarize my long interview notes and identify key words and insights — not to contribute experiences that humans <i>might</i> have.</p></div>
+    </div>
+    <div class="btnrow">
+      <a class="btn ghost" href="https://github.com/des112-f26/spiraling-in-time-app" target="_blank" rel="noopener">⌥ GitHub repo</a>
+      <a class="btn ghost" href="https://des112-f26.github.io/spiraling-in-time-app/" target="_blank" rel="noopener">◳ Are.na board</a>
+    </div>
+  </div>
+</section>
+
+<!-- FRAMES INDEX -->
+<section class="frame" id="frames">
+  <div class="frame-inner">
+    <span class="ftag">Index — Separate Frames</span>
+    <h2 class="fhead"><span class="txt">THE FRAMES</span></h2>
+    <div class="fiRow">
+      <a class="fi" href="#hero"><span class="n">00</span><span class="nm">Hero</span></a>
+      <a class="fi" href="#question"><span class="n">01</span><span class="nm">Question</span></a>
+      <a class="fi" href="#research"><span class="n">02</span><span class="nm">Research</span></a>
+      <a class="fi" href="#ideas"><span class="n">03</span><span class="nm">Ideas</span></a>
+      <a class="fi" href="#process"><span class="n">04</span><span class="nm">Process</span></a>
+      <a class="fi" href="#app"><span class="n">05</span><span class="nm">The App</span></a>
+      <a class="fi" href="#reflect"><span class="n">06</span><span class="nm">Reflection</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="big">SPIRAL<br>OF TIME</div>
+  <div class="links">
+    <a href="#app">Live demo ↗</a>
+    <a href="https://github.com/des112-f26/spiraling-in-time-app" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://des112-f26.github.io/spiraling-in-time-app/" target="_blank" rel="noopener">Are.na ↗</a>
+  </div>
+  <small>DES 112 · UI/UX Exploration · Project by Sharon Ku</small>
+</footer>
+
+<script>
+(function(){
+  // Lightbox: click any gallery/process image to expand it over a dark backdrop
+  var overlay=document.createElement('div');
+  overlay.className='lightbox';
+  overlay.innerHTML='<img alt="Expanded image">';
+  document.body.appendChild(overlay);
+  var lbImg=overlay.querySelector('img');
+  document.querySelectorAll('.arena img, .proc-imgs img').forEach(function(im){
+    im.addEventListener('click',function(){lbImg.src=im.currentSrc||im.src;overlay.classList.add('open');});
+  });
+  overlay.addEventListener('click',function(){overlay.classList.remove('open');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')overlay.classList.remove('open');});
+
+  // App icon: press down on tap (phones). Hover/active handle desktop via CSS.
+  var icon=document.getElementById('appicon');
+  if(icon){
+    var press=function(){icon.classList.add('pressed');};
+    var release=function(){icon.classList.remove('pressed');};
+    icon.addEventListener('touchstart',press,{passive:true});
+    icon.addEventListener('touchend',release);
+    icon.addEventListener('touchcancel',release);
+  }
+
+  // Expand / collapse all process prompts
+  var btn=document.getElementById('toggleAll');
+  var dets=document.querySelectorAll('.promptwrap');
+  if(btn){
+    btn.addEventListener('click',function(){
+      var anyClosed=Array.prototype.some.call(dets,function(d){return !d.open;});
+      dets.forEach(function(d){d.open=anyClosed;});
+      btn.textContent=anyClosed?'Collapse all prompts':'Expand all prompts';
+    });
+  }
+})();
+</script>
+</body>
+</html>
